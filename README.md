@@ -86,11 +86,11 @@ The Streamlit application runs on port 8501, and Flask uses port 5001.
 
 ### 5. API key and firewall
 
-I created an OpenRouter account and used an API key to connect my application to the AI model.
+I created an OpenRouter account and used the API key provided by my professor to connect my application to the AI model.
 
 I stored the key in a `.env` file instead of uploading it to GitHub.
 
-I also created a firewall rule in Google Cloud to allow access to the Streamlit application from my own public IP address.
+I also created a firewall rule in Google Cloud to allow access to the Streamlit application from my own public IP address and the BFH IP range provided by my professor.
 
 ### 6. Problems I faced
 
