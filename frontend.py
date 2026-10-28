@@ -10,14 +10,16 @@ if "openrouter_api_token" not in st.session_state:
 if "host" not in st.session_state:
     st.session_state.host = os.getenv("BASE_URL")
 
-user_input = st.text_input("Ask me something")
-user_input_encode = quote(user_input)
+with st.form("chat_form", clear_on_submit=True):
+    user_input = st.text_input("Ask me something")
+    submitted = st.form_submit_button("chat")
+    user_input_encode = quote(user_input)
 
 model_id = "nvidia/nemotron-3-ultra-550b-a55b:free"
 model_id_encode = quote(model_id)
 
 # this is the button and the action that it takes when it is clicked
-if st.button("chat"):
+if submitted:
     ENDPOINT = (
         f"{st.session_state.host}/chat?model_id={model_id_encode}&"
         f"openrouter_token={st.session_state.openrouter_api_token}&"
