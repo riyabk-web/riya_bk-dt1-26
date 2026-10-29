@@ -42,7 +42,7 @@ Here is something to get you started: https://dev.to/niveshbansal07/streamlit-be
 - Firewall Rules on GCP: https://www.howtogeek.com/devops/how-to-open-firewall-ports-on-a-gcp-compute-engine-instance/
 - In case you would like to work using your local terminal: https://cloud.google.com/sdk/docs/install-sdk#linux
 - Docker Compose: https://betterstack.com/community/guides/scaling-docker/docker-compose-getting-started/
-- ## My Work – Assignment 1
+## My Work – Assignment 1
 
 ### 1. What I did
 
@@ -56,63 +56,114 @@ I used the Python files provided for the assignment and focused mainly on settin
 
 My application has two main parts:
 
-- **Frontend (Streamlit):** This is where the user enters a message and sees the answer.
-- **Backend (Flask):** This receives the message from Streamlit and sends the request to OpenRouter.
+Frontend (Streamlit): This is where the user enters a message and sees the answer.
+
+Backend (Flask): This receives the message from Streamlit and sends the request to OpenRouter.
 
 OpenRouter connects to the AI model and returns the response.
 
-The frontend and backend run in separate Docker containers. I used Docker Compose to start them together.
+The frontend and backend run in separate Docker containers on my Google Cloud virtual machine. I used Docker Compose to start them together.
 
-I also included an architecture diagram in the repository to show how the different components are connected.
+When a user clicks the chat button, Streamlit sends an HTTP GET request to the /chat endpoint of the Flask backend. The backend sends the request to OpenRouter, and the AI-generated answer is returned to Streamlit as a JSON response.
+
+I included the architecture diagram below to show the different components and how the information moves between them.
+
+Architecture Diagram
+
+![Architecture Diagram](Architecture%20diagram.png)
 
 ### 3. Docker and Docker Hub
 
 I built Docker images for the frontend and backend using the provided Dockerfiles.
 
-At first, I had to make sure the images would work on my Google Cloud machine because I was building them on my Mac.
+At first, I had to make sure the images would work on my Google Cloud machine because I was building them on my Mac. I used the linux/amd64 platform when building the images.
 
-After building the images, I uploaded them to Docker Hub.
+After building them, I uploaded them to Docker Hub.
 
-- Frontend: `riyabk00/dt1-frontend` (public)
-- Backend: `riyabk00/riyabk` (private)
+Frontend: riyabk00/dt1-frontend:latest (public)
+
+Backend: riyabk00/riyabk:latest (private)
+
+The frontend and backend are two separate services, but Docker Compose allows them to run together.
 
 ### 4. Google Cloud
 
-I created an Ubuntu virtual machine on Google Cloud and connected to it using SSH.
+I created an Ubuntu virtual machine called dt1-ubuntu on Google Cloud and connected to it using SSH.
 
-Then I installed Docker and Docker Compose, downloaded my images from Docker Hub and started both containers using the `compose.yaml` file.
+Then I installed Docker and Docker Compose, downloaded my images from Docker Hub and used the compose.yaml file to start both containers.
 
 The Streamlit application runs on port 8501, and Flask uses port 5001.
 
+Inside Docker, Streamlit connects to the Flask backend using the address http://api:5001. The name api refers to the backend service defined in Docker Compose.
+
+I used the following command to start the application:
+
+sudo docker compose up -d
+
+To check whether the services were running, I used:
+
+sudo docker compose ps
+
+Both services were running, and I was able to open the Streamlit interface using my Google Cloud VM's external IP address and port 8501.
+
 ### 5. API key and firewall
 
-I created an OpenRouter account and used the API key provided by my professor to connect my application to the AI model.
+I created an OpenRouter account and first tested the application using my own API key. Later, I used the API key provided by my professor for the assignment.
 
-I stored the key in a `.env` file instead of uploading it to GitHub.
+The application uses a .env file with two configuration variables:
 
-I also created a firewall rule in Google Cloud to allow access to the Streamlit application from my own public IP address and the BFH IP range provided by my professor.
+OPENROUTER_API_KEY – used to authenticate requests to OpenRouter.
+
+BASE_URL – used by Streamlit to connect to the Flask backend.
+
+For the deployed application, BASE_URL is set to http://api:5001.
+
+I kept the real API key in the .env file on my Google Cloud virtual machine instead of uploading it to GitHub.
+
+I also created a firewall rule to allow access to the Streamlit application from my own public IP address and the BFH IP range provided by my professor (147.87.0.0/16). The rule allows TCP port 8501.
 
 ### 6. Problems I faced
 
 I had a few problems while setting up the application.
 
-One problem was with my `.env` file. I accidentally had some extra characters in it, so Docker Compose could not read the file. After checking it, I removed the incorrect characters and saved it again.
+One problem was with my .env file. I accidentally had some extra characters in it, so Docker Compose could not read the file. After checking it, I removed the incorrect characters and saved it again.
 
 Another problem happened when I first tested the chat. The page opened correctly, but after sending "Hello", I received a 500 error.
 
-I checked the Docker logs and found that OpenRouter was returning a 401 authentication error. I created another API key, updated the `.env` file and restarted the frontend.
+I checked the Docker logs and found that OpenRouter was returning a 401 authentication error. I created another API key, updated the .env file and restarted the frontend.
 
-After that, I tested the chat again and received a response successfully.
+Later, I switched to the API key provided by my professor and tested the application again.
 
-### 7. What could be improved
+I also had to rebuild the frontend Docker image after changing the Streamlit input field. Then I uploaded the new image to Docker Hub and updated the frontend container on Google Cloud.
+
+### 7. Testing the Application
+
+After deploying the application, I tested whether the different parts were communicating correctly.
+
+I opened the Streamlit interface in my browser and entered a few simple questions.
+
+For example:
+
+User question: What is the capital of Switzerland?
+
+AI response: The capital of Switzerland is Bern.
+
+The application displayed a success message and showed the AI-generated answer.
+
+I also improved the frontend so the input field clears automatically after submitting a question. This allows the user to enter another question more easily.
+
+The final test showed that the frontend, Flask backend and OpenRouter were working together.
+
+### 8. What Could Be Improved
 
 The application works, but there are some things that could be improved.
 
-For example, the connection uses HTTP instead of HTTPS, and the API key is passed in a request URL. This is not a good approach for a real application because it could expose sensitive information.
+For example, the browser connection uses HTTP instead of HTTPS, and the API key is passed in a request URL. This is not a good approach for a real application because it could expose sensitive information.
 
-The interface is also quite basic. I could improve it by making the chat easier to use and adding more options for users.
+The interface is also quite basic. Although I added automatic input clearing, more features could be included, such as selecting different AI models or displaying previous questions and answers.
 
-### 8. Account information
+### 9. Account information
 
-- GitHub: `riyabk-web`
-- Docker Hub: `riyabk00`
+Account Information
+- GitHub username: riyabk-web
+- Docker Hub username: riyabk00
